@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ziraat Ödeme</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  background:linear-gradient(135deg,#7a0000,#b30000);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.card{
+  width:100%;
+  max-width:520px;
+  background:#ffffff;
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.35);
+  animation:fade .6s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.header{
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.bankBadge{
+  display:inline-block;
+  background:#d40000;
+  color:#fff;
+  padding:6px 14px;
+  border-radius:50px;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.5px;
+}
+
+h1{
+  margin:12px 0 0;
+  font-size:20px;
+  color:#111;
+}
+
+.label{
+  font-size:12px;
+  color:#777;
+  margin-top:18px;
+}
+
+.value{
+  font-size:15px;
+  font-weight:700;
+  color:#111;
+  margin-top:4px;
+  line-height:1.4;
+  word-break:break-word;
+}
+
+.ibanBox{
+  margin-top:10px;
+  padding:16px;
+  background:#fafafa;
+  border:2px dashed #d40000;
+  border-radius:16px;
+  text-align:center;
+  font-size:17px;
+  letter-spacing:.5px;
+}
+
+.btns{
+  margin-top:22px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+button,a{
+  flex:1;
+  border:0;
+  cursor:pointer;
+  padding:13px;
+  border-radius:14px;
+  font-weight:700;
+  text-decoration:none;
+  text-align:center;
+  transition:.2s;
+}
+
+.primary{
+  background:#d40000;
+  color:#fff;
+}
+
+.primary:hover{
+  background:#b30000;
+}
+
+.secondary{
+  background:#f3f3f3;
+  color:#111;
+}
+
+.secondary:hover{
+  background:#e5e5e5;
+}
+
+.toast{
+  margin-top:15px;
+  font-size:13px;
+  color:green;
+  display:none;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="bankBadge">ZİRAAT BANKASI</div>
+    <h1>Ödeme Bilgileri</h1>
+  </div>
+
+  <div class="label">Alıcı Ünvanı</div>
+  <div class="value" id="name"></div>
+
+  <div class="label">IBAN</div>
+  <div class="ibanBox" id="ibanPretty"></div>
+
+  <div class="btns">
+    <button class="primary" id="copyBtn">IBAN Kopyala</button>
+    <button class="secondary" id="shareBtn">Paylaş</button>
+    <a class="secondary" id="whatsBtn" target="_blank">WhatsApp</a>
+  </div>
+
+  <div class="toast" id="toast">Kopyalandı ✅</div>
+
+</div>
+
+<script>
+const ibanPretty = "TR78 0001 0019 8898 0499 9350 0107";
+const ibanPlain  = "TR78000100198898049993500107";
+const name = "TEK FİYAT ONE PRICE COFFEE İŞLETMECİLİĞİ LİMİTED ŞİRKETİ";
+const bank = "Ziraat Bankası";
+
+document.getElementById("name").textContent = name;
+document.getElementById("ibanPretty").textContent = ibanPretty;
+
+const toast = document.getElementById("toast");
+
+function showToast(){
+  toast.style.display="block";
+  setTimeout(()=>toast.style.display="none",1500);
+}
+
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  await navigator.clipboard.writeText(ibanPlain);
+  showToast();
+});
+
+document.getElementById("shareBtn").addEventListener("click", async ()=>{
+  const text = `Banka: ${bank}\nAlıcı: ${name}\nIBAN: ${ibanPretty}`;
+  if(navigator.share){
+    try{ await navigator.share({title:"Ödeme Bilgileri",text}); }catch(e){}
+  }else{
+    await navigator.clipboard.writeText(text);
+    showToast();
+  }
+});
+
+const waText = encodeURIComponent(`Banka: ${bank}\nAlıcı: ${name}\nIBAN: ${ibanPretty}`);
+document.getElementById("whatsBtn").href = `https://wa.me/?text=${waText}`;
+</script>
+
+</body>
+</html>
